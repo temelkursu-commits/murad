@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maşın Kataloqu</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            margin-bottom: 20px;
+            background-color: #000; /* Qara fon */
+            color: #fff; /* Ağ mətn */
+            border-radius: 8px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        header .right-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        header img {
+            height: 40px; /* Logo hündürlüyü */
+            width: auto;
+        }
+        select { padding: 5px; font-size: 16px; }
+        
+        h2 { margin-top: 30px; }
+        .gallery { display: flex; flex-wrap: wrap; gap: 10px; }
+        .car-card {
+            width: 200px; 
+            height: 150px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            background-color: #ccc; 
+            color: green; 
+            font-weight: bold; 
+            text-align: center;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .car-card:hover { transform: scale(1.05); }
+        .car-card img { width: 100%; height: 100px; object-fit: cover; }
+        .car-name { margin-top: 5px; }
+
+        /* Modal styles */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0; top: 0; width: 100%; height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: #fff; 
+            margin: 5% auto; 
+            padding: 20px; 
+            border-radius: 10px; 
+            width: 90%; 
+            max-width: 500px;
+            text-align: left;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .modal-content img { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 15px; }
+        .modal-content h2 { margin-bottom: 10px; }
+        .modal-content p { margin: 5px 0; font-weight: bold; }
+        .close {
+            color: #aaa; 
+            position: absolute; 
+            top: 10px; right: 20px;
+            font-size: 28px; 
+            font-weight: bold; 
+            cursor: pointer;
+        }
+        .close:hover { color: black; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 id="title">Maşın Kataloqu</h1>
+        <div class="right-section">
+            <select id="language">
+                <option value="az">AZ</option>
+                <option value="en">EN</option>
+                <option value="ru">RU</option>
+            </select>
+            <img src="images/mercedes-logo.png" alt="Mercedes Logo">
+        </div>
+    </header>
+
+    <section>
+        <h2 id="e-class-title">E-Class</h2>
+        <div class="gallery" id="e-class-gallery"></div>
+
+        <h2 id="c-class-title">C-Class</h2>
+        <div class="gallery" id="c-class-gallery"></div>
+
+        <h2 id="s-class-title">S-Class</h2>
+        <div class="gallery" id="s-class-gallery"></div>
+    </section>
+
+    <!-- Modal -->
+    <div id="carModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modal-title"></h2>
+            <img id="modal-img" src="" alt="">
+            <p id="modal-brand"></p>
+            <p id="modal-model"></p>
+            <p id="modal-year"></p>
+            <p id="modal-body"></p>
+            <p id="modal-color"></p>
+            <p id="modal-engine"></p>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            az: { title: "Mercedes Kataloqu", e: "E-Class", c: "C-Class", s: "S-Class" },
+            en: { title: "Mercedes Catalog", e: "E-Class", c: "C-Class", s: "S-Class" },
+            ru: { title: "Мерседес Каталог", e: "E-Класс", c: "Ч-Класс", s: "C-Класс" }
+        };
+
+        const eClassCars = [
+            { brand:"Mercedes-Benz", model:"W124", yearMin:1984, yearMax:1995, body:"Sedan", color:"Qara", engineMin:"2.0 V4", engineMax:"5.0 V8", img:3 },
+            { brand:"Mercedes-Benz", model:"W210", yearMin:1995, yearMax:2002, body:"Sedan", color:"Gümüşü", engineMin:"2.0 V4", engineMax:"5.5 V8", img:1 },
+            { brand:"Mercedes-Benz", model:"W211", yearMin:2002, yearMax:2009, body:"Sedan", color:"Qara", engineMin:"2.2 I4", engineMax:"6.3 V12", img:2 },
+            { brand:"Mercedes-Benz", model:"W212", yearMin:2009, yearMax:2016, body:"Sedan", color:"Qara", engineMin:"2.0 I4", engineMax:"4.0 V8", img:8 },
+            { brand:"Mercedes-Benz", model:"W213", yearMin:2016, yearMax:2020, body:"Sedan", color:"Boz", engineMin:"2.0 I4", engineMax:"4.0 V8", img:9 },
+            { brand:"Mercedes-Benz", model:"W214", yearMin:2020, yearMax:2023, body:"Sedan", color:"Boz", engineMin:"2.0 I6", engineMax:"3.0 I6", img:16 }
+        ];
+
+        const cClassCars = [
+            { brand:"Mercedes-Benz", model:"W202", yearMin:1993, yearMax:2000, body:"Sedan", color:"Qəhvəyi", engineMin:"1.8 V4", engineMax:"5.5 V8", img:4 },
+            { brand:"Mercedes-Benz", model:"W203", yearMin:2000, yearMax:2007, body:"Sedan", color:"Qara", engineMin:"1.8 V4", engineMax:"5.5 V8", img:5 },
+            { brand:"Mercedes-Benz", model:"W204", yearMin:2007, yearMax:2014, body:"Sedan", color:"Ağ", engineMin:"1.8 V4", engineMax:"6.3 V12", img:6 },
+            { brand:"Mercedes-Benz", model:"W205", yearMin:2014, yearMax:2021, body:"Sedan", color:"Boz", engineMin:"2.0 V4", engineMax:"4.0 V8", img:7 },
+            { brand:"Mercedes-Benz", model:"W206", yearMin:2021, yearMax:2023, body:"Sedan", color:"Boz", engineMin:"2.0 V4", engineMax:"4.0 V8", img:10 }
+        ];
+
+        const sClassCars = [
+            { brand:"Mercedes-Benz", model:"W140", yearMin:1991, yearMax:1998, body:"Sedan", color:"Qara", engineMin:"2.0 V4", engineMax:"6.0 V12", img:11 },
+            { brand:"Mercedes-Benz", model:"W220", yearMin:1998, yearMax:2005, body:"Sedan", color:"Qara", engineMin:"2.0 V4", engineMax:"6.0 V12", img:12 },
+            { brand:"Mercedes-Benz", model:"W221", yearMin:2005, yearMax:2013, body:"Sedan", color:"Qara", engineMin:"2.0 V4", engineMax:"6.3 V12", img:13 },
+            { brand:"Mercedes-Benz", model:"W222", yearMin:2013, yearMax:2020, body:"Sedan", color:"Qara", engineMin:"2.0 V4", engineMax:"6.0 V12", img:14 },
+            { brand:"Mercedes-Benz", model:"W223", yearMin:2020, yearMax:2023, body:"Sedan", color:"Boz", engineMin:"3.0 I6", engineMax:"4.0 V8", img:15 }
+        ];
+
+        function updateLanguage(lang) {
+            document.getElementById("title").innerText = translations[lang].title;
+            document.getElementById("e-class-title").innerText = translations[lang].e;
+            document.getElementById("c-class-title").innerText = translations[lang].c;
+            document.getElementById("s-class-title").innerText = translations[lang].s;
+        }
+
+        function createCarCard(car, gallery) {
+            const card = document.createElement("div");
+            card.className = "car-card";
+            card.innerHTML = `<img src="images/${car.img}.jpg" alt="${car.brand} ${car.model}"><div class="car-name">${car.brand} ${car.model}</div>`;
+            card.addEventListener("click", () => openModal(car));
+            gallery.appendChild(card);
+        }
+
+        function loadCars() {
+            const eGallery = document.getElementById("e-class-gallery");
+            const cGallery = document.getElementById("c-class-gallery");
+            const sGallery = document.getElementById("s-class-gallery");
+
+            eClassCars.forEach(car => createCarCard(car, eGallery));
+            cClassCars.forEach(car => createCarCard(car, cGallery));
+            sClassCars.forEach(car => createCarCard(car, sGallery));
+        }
+
+        const modal = document.getElementById("carModal");
+        const modalTitle = document.getElementById("modal-title");
+        const modalImg = document.getElementById("modal-img");
+        const modalBrand = document.getElementById("modal-brand");
+        const modalModel = document.getElementById("modal-model");
+        const modalYear = document.getElementById("modal-year");
+        const modalBody = document.getElementById("modal-body");
+        const modalColor = document.getElementById("modal-color");
+        const modalEngine = document.getElementById("modal-engine");
+        const spanClose = document.getElementsByClassName("close")[0];
+
+        function openModal(car) {
+            modalTitle.innerText = `${car.brand} ${car.model}`;
+            modalImg.src = `images/${car.img}.jpg`;
+            modalBrand.innerText = `Marka: ${car.brand}`;
+            modalModel.innerText = `Model: ${car.model}`;
+            modalYear.innerText = `Buraxılış ili: ${car.yearMin}-${car.yearMax}`;
+            modalBody.innerText = `Ban növü: ${car.body}`;
+            modalColor.innerText = `Rəng: ${car.color}`;
+            modalEngine.innerText = `Mühərrik: ${car.engineMin} – ${car.engineMax}`;
+            modal.style.display = "block";
+        }
+
+        spanClose.onclick = () => { modal.style.display = "none"; }
+        window.onclick = (event) => { if (event.target == modal) modal.style.display = "none"; }
+
+        document.getElementById("language").addEventListener("change", (e) => updateLanguage(e.target.value));
+
+        updateLanguage('az');
+        loadCars();
+    </script>
+</body>
+</html>
